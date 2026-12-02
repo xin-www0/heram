@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メンヘラ・ヤンデレ診断</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: かわいくて少し重い、地雷系の恋愛占い。遊び心たっぷり
+   IDEA: 真ん中で割れたハート。左がメンヘラ（涙）、右がヤンデレ（鍵）
+   PICTURE: 割れハートのSVG、結果では針がどっちに振れるかのメーター
+   COLOUR and TYPE: 黒紫の地にピンクと深紅、ラベンダー。Mochiy Pop One + M PLUS Rounded
+   LAYOUT: 1カラム。スタート→質問カード→結果カード */
+:root{color-scheme:dark;--bg:#1a1018;--card:#261823;--ink:#fbeef4;--sub:#c9b3c3;--pk:#ff8fc8;--rd:#e8344f;--lv:#b9a3d8;--line:#3f2a3a}
+:root[data-theme=light]{color-scheme:light;--bg:#fff0f6;--card:#ffffff;--ink:#2a1424;--sub:#76586c;--pk:#e9579f;--rd:#c8203b;--lv:#8a6fb5;--line:#f2cfe0}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background-image:radial-gradient(circle at 10% 0%,color-mix(in srgb,var(--pk) 18%,transparent),transparent 45%),radial-gradient(circle at 95% 100%,color-mix(in srgb,var(--rd) 16%,transparent),transparent 45%)}
+main{max-width:620px;margin:0 auto;padding:clamp(20px,4vw,48px) 16px 56px}
+h1,h2,.big{font-family:"Mochiy Pop One","M PLUS Rounded 1c",sans-serif;font-weight:400;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,7vw,46px);text-align:center}
+h1 .m{color:var(--pk)}h1 .y{color:var(--rd)}
+.lead{color:var(--sub);text-align:center;margin:12px auto 0;max-width:30em}
+.heart{display:block;width:min(300px,72vw);margin:18px auto 6px}
+.heart .l{animation:beat 2.4s ease-in-out infinite;transform-origin:150px 150px}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.heart .l{animation:none}.fill{transition:none!important}}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:999px;font:inherit;font-weight:800;font-size:17px;cursor:pointer;
+ background:linear-gradient(90deg,var(--pk),var(--rd));color:#fff;margin-top:20px;box-shadow:0 8px 24px color-mix(in srgb,var(--rd) 35%,transparent)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--lv);outline-offset:3px}
+.note{font-size:13px;color:var(--sub);text-align:center;margin-top:14px}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.dc{border:2px solid var(--line);border-radius:18px;padding:14px;font-size:14px;line-height:1.5;line-break:strict;word-break:auto-phrase}
+.dc b{font-family:"Mochiy Pop One",sans-serif;font-weight:400;font-size:18px;display:block;margin-bottom:4px}
+.dc p{margin:4px 0 0;color:var(--sub)}.dc strong{color:var(--ink)}
+.dc.m b{color:var(--pk)}.dc.y b{color:var(--rd)}
+@media(max-width:360px){.diff{grid-template-columns:1fr}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,32px)}
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:18px;font-size:14px;color:var(--sub);font-weight:700}
+.bar{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pk),var(--rd));transition:width .3s}
+.qn{display:block;font-family:"Mochiy Pop One",sans-serif;color:var(--pk);font-size:15px;margin-bottom:4px}
+.q{font-size:clamp(19px,4.6vw,23px);font-weight:800;line-height:1.5;margin:0 0 18px}
+.q,.desc,.tip,.lead,.opt{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:16px;padding:14px 16px;min-height:52px;cursor:pointer;transition:border-color .15s,background .15s}
+@media(hover:hover){.opt:hover{border-color:var(--pk);background:color-mix(in srgb,var(--pk) 8%,transparent)}}
+.opt:active{border-color:var(--pk);background:color-mix(in srgb,var(--pk) 14%,transparent)}
+.back{background:none;border:0;color:var(--sub);font:inherit;font-size:14px;margin-top:14px;cursor:pointer;min-height:44px;padding:0 4px}
+.back:disabled{visibility:hidden}
+.res-top{text-align:center}
+.res-kicker{color:var(--sub);font-weight:700;font-size:15px}
+.big{font-size:clamp(26px,7vw,40px);margin:8px 0 6px;line-height:1.25}.big span{display:inline-block}
+#shot{margin-top:18px;text-align:center}#shot img{width:100%;border-radius:18px;border:2px solid var(--line);display:block}
+.meter{margin:22px 0 22px}
+.split{display:flex;height:24px;border-radius:12px;overflow:hidden;background:var(--line);margin-top:8px}
+.split i{display:block;height:100%;width:50%;transition:width 1s cubic-bezier(.3,1.2,.5,1)}
+#fm{background:var(--pk)}#fy{background:var(--rd);box-shadow:inset 3px 0 0 var(--card)}
+.ends b{display:block;font-family:"Mochiy Pop One",sans-serif;font-weight:400;font-size:clamp(28px,8vw,40px);line-height:1.1;font-variant-numeric:tabular-nums}
+.ends .b{text-align:right}
+.track{position:relative;height:18px;border-radius:9px;background:linear-gradient(90deg,var(--pk),var(--lv) 50%,var(--rd))}
+.pin{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--ink);border:5px solid var(--card);box-shadow:0 2px 10px #0006;transition:left 1s cubic-bezier(.3,1.4,.5,1)}
+.ends{display:flex;justify-content:space-between;font-weight:800;margin-top:8px;font-size:15px}
+.ends .a{color:var(--pk)}.ends .b{color:var(--rd)}
+.rows{display:grid;gap:10px;margin:22px 0}
+.row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.2em;align-items:center;gap:10px;font-size:15px;font-weight:700}
+.row .t{height:12px;border-radius:9px;background:var(--line);overflow:hidden}
+.fill{display:block;height:100%;border-radius:9px;transition:width 1s}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.heavy{border:2px solid var(--line);border-radius:20px;padding:16px 18px;text-align:center}
+.hh{font-weight:800;font-size:15px;color:var(--sub)}
+.hearts{display:flex;justify-content:center;gap:8px;margin:8px 0 4px}
+.hearts svg{width:34px;height:31px}
+.hl{font-family:"Mochiy Pop One",sans-serif;font-size:26px;line-height:1.2}
+.lvd{margin:10px 0 0;font-size:15px;line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
+.hc{margin:8px 0 0;font-size:13px;color:var(--sub);word-break:keep-all;overflow-wrap:anywhere}
+.desc{margin:18px 0 0}
+.tip{margin-top:16px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--lv) 14%,transparent);font-size:15px}
+.tip b{display:block;margin-bottom:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .btn{margin-top:20px}
+@media(max-width:420px){.two{grid-template-columns:1fr}.two .btn+.btn{margin-top:0}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <section id="start">
+  <h1><span class="m">メンヘラ</span>？<br><span class="y">ヤンデレ</span>？</h1>
+  <svg class="heart" viewBox="0 0 300 270" aria-hidden="true">
+   <defs>
+    <clipPath id="L"><rect x="0" y="0" width="148" height="270"/></clipPath>
+    <clipPath id="R"><rect x="152" y="0" width="148" height="270"/></clipPath>
+    <path id="h" d="M150 255C70 195 18 150 18 92 18 50 50 22 88 22c28 0 48 15 62 38 14-23 34-38 62-38 38 0 70 28 70 70 0 58-52 103-132 163z"/>
+   </defs>
+   <g class="l">
+    <use href="#h" clip-path="url(#L)" fill="var(--pk)" transform="translate(-6 4) rotate(-4 150 150)"/>
+    <use href="#h" clip-path="url(#R)" fill="var(--rd)" transform="translate(6 4) rotate(4 150 150)"/>
+    <path d="M96 118c-6 12-12 20-12 28a12 12 0 0 0 24 0c0-8-6-16-12-28z" fill="#fff" opacity=".9" transform="rotate(-4 150 150) translate(-6 4)"/>
+    <g transform="rotate(4 150 150) translate(6 4)" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round">
+     <path d="M190 120v-12a16 16 0 0 1 32 0v12"/>
+     <rect x="180" y="120" width="52" height="40" rx="9" fill="#fff" stroke="none"/>
+     <circle cx="206" cy="138" r="5" fill="var(--rd)" stroke="none"/>
+    </g>
+   </g>
+  </svg>
+  <p class="lead">14問に答えるだけ。あなたの恋の「重さ」がメンヘラとヤンデレ、合わせて100%の割合で出るよ。</p>
+  <button class="btn" id="go">診断スタート</button>
+  <div class="diff">
+   <div class="dc m"><b>メンヘラ</b><p>「かまってほしい」「愛してほしい」</p><p>世界の中心は<br><strong>自分</strong></p></div>
+   <div class="dc y"><b>ヤンデレ</b><p>「愛してあげたい」「護ってあげたい」</p><p>世界の中心は<br><strong>大好きなあの人</strong></p></div>
+  </div>
+  <p class="note">エンタメ用の診断です。気楽に遊んでね</p>
+ </section>
+
+ <section id="quiz" hidden>
+  <div class="card">
+   <div class="prog"><span id="num">1 / 14</span><div class="bar"><i id="pbar"></i></div></div>
+   <p class="q" id="qt"></p>
+   <div class="opts" id="opts"></div>
+   <button class="back" id="back">← ひとつ前に戻る</button>
+  </div>
+ </section>
+
+ <section id="result" hidden>
+  <div class="card">
+   <div class="res-top">
+    <div class="res-kicker">あなたは…</div>
+    <div class="big" id="rtitle"></div>
+   </div>
+   <div class="meter">
+    <div class="ends"><span class="a">メンヘラ<b id="vm">50%</b></span><span class="b">ヤンデレ<b id="vy">50%</b></span></div>
+    <div class="split"><i id="fm"></i><i id="fy"></i></div>
+   </div>
+   <div class="heavy">
+    <div class="hh">恋の重さ</div>
+    <div class="hearts" id="hearts"></div>
+    <div class="hl" id="lvl"></div>
+    <p class="lvd" id="lvd"></p>
+    <p class="hc">割合は「どっち寄りか」、<wbr>恋の重さは「どれだけ病みやすいか」を<wbr>表してるよ</p>
+   </div>
+   <p class="desc" id="rdesc"></p>
+   <div class="tip"><b>取扱説明書</b><span id="rtip"></span></div>
+   <div class="two">
+    <button class="btn" id="copy">結果を画像で保存</button>
+    <button class="btn ghost" id="again">もう一回</button>
+   </div>
+   <p class="note" id="copied" aria-live="polite"></p>
+   <div id="shot" hidden><img id="shotimg" alt="診断結果の画像"><p class="note">保存できなかったときは、この画像を長押し（PCは右クリック）して保存してね</p></div>
+  </div>
+ </section>
+</main>
+
+<script>
+{
+const Q=[
+ ["好きな人にLINEしたら、返信が「了解」の一言だけ。どうする？",[["「なんか冷たくない？」と構ってほしくなる",3,0],["何かあったのかなと心配で、相手のSNSで様子を確かめる",0,3],["何か気に障ったかなと、自分が送った文を読み返す",2,1],["忙しいんだろうなと思って、そのままにする",0,0]]],
+ ["好きな人が、知らない人とのツーショットをストーリーに載せてた。どうする？",[["私のことも見てほしくて、自分もストーリーを上げる",3,0],["その人が誰なのか、タグや場所から調べる",0,3],["気になって何回も見返す",1,2],["楽しそうだなと思って次のストーリーへ",0,0]]],
+ ["休日、好きな人から「今日は家でゆっくりする」と連絡が来た。どう思う？",[["「じゃあ私の相手してよ〜」と電話をせがみたくなる",3,0],["疲れてるのかなと心配で、差し入れを持って行きたくなる",0,3],["一人のほうが楽なのかな…と少しさみしくなる",2,1],["ゆっくり休んでね、と思う",0,0]]],
+ ["誕生日。日付が変わっても、好きな人からおめでとうが来ない。どうする？",[["「誰も祝ってくれない…」と、ついSNSに書きたくなる",3,0],["相手に何かあったんじゃないかと心配で、何度も連絡する",0,3],["私ってそこまで大事じゃないのかも、と考えて眠れなくなる",2,1],["寝る。朝に来てたらうれしい",0,0]]],
+ ["好きな人が、部活やバイトの打ち上げに行くことに。どうする？",[["「私のこと忘れないでね」と何回も言っちゃう",3,0],["誰が来るのか、変な人がいないか把握しておきたい",0,3],["「終わったら連絡してね」と念を押す",1,2],["その間に自分も友達と予定を入れる",0,0]]],
+ ["好きな人が、自分の知らない話題で他の人と盛り上がってる。どうする？",[["会話に入れないのがさみしくて、自分の話に変えようとする",3,0],["あとでその話題を調べて、次は自分が一番くわしくなる",0,3],["「なんの話？」と入っていく",2,1],["聞き役になって一緒に笑う",0,0]]],
+ ["好きな人が、何かあったみたいで落ち込んでる。どうする？",[["励ましたいけど、私のこともちゃんと見てほしい気持ちもある",3,0],["落ち込ませた原因が許せなくて、何があったか全部聞く",0,3],["元気になるまで、ずっとそばにいる",1,2],["話したくなったら聞くよ、と伝えて待つ",0,0]]],
+ ["好きな人に「最近ちょっと忙しくて」と言われた。どう思う？",[["「私と忙しいの、どっちが大事？」と思ってしまう",3,0],["無理してないか心配で、何か手伝えないか考える",0,3],["会えない分、毎日電話したくなる",2,1],["落ち着いたら会えればいいや、と思う",0,0]]],
+ ["好きな人が、別の人のことを「〇〇って優しいよね」とほめた。どうする？",[["「私は？」と自分もほめてほしくなる",3,0],["その人とどのくらい仲がいいのか、さりげなく探る",0,3],["私は優しくないってことかな…と気にする",2,1],["「たしかにいい人だよね」と同意する",0,0]]],
+ ["楽しかったデートの帰り。どうする？",[["「まだ帰りたくない」とわがままを言う",3,0],["ちゃんと帰れるか心配で、家の前まで送る",0,3],["次に会う日をその場で決めようとする",1,2],["「楽しかった！」とLINEして余韻にひたる",0,0]]],
+ ["好きな人に、なんだかそっけなくされた日。どうする？",[["他の友達にいっぱい構ってもらって、さみしさをうめる",3,0],["自分に何かできることはないか、その人のことばかり考える",0,3],["一人でモヤモヤして、ちょっと落ち込む",2,1],["そういう日もあるよね、と切り替える",0,0]]],
+ ["好きな人とちょっと言い合いになった。どうする？",[["「もう私のこと嫌いなんでしょ」と言ってしまう",3,0],["相手が本当はどう思ってるか、全部聞き出すまで話す",0,3],["しばらくそっけなくして、相手から来るのを待つ",2,1],["一晩寝て、次の日は普通に話す",0,0]]],
+ ["おそろいのキーホルダー、好きな人が今日はつけてなかった。どうする？",[["「私のことどうでもいいんだ」とすねる",3,0],["「今日つけてないね？」とすぐ聞く",0,3],["気になるけど言えなくて、ずっとモヤモヤする",2,1],["忘れたんだろうな、と気にしない",0,0]]],
+ ["好きな人に、最近仲良くしてる異性がいるらしい。どうする？",[["「私よりその子がいいの？」と聞いちゃう",3,0],["その子と二人きりにならないよう、さりげなく一緒にいる",0,3],["どんな子なのか、こっそりSNSを見る",1,2],["友達が多いのはいいことだと思う",0,0]]]
+];
+const W=[2,1,1,2,1,1,1,1,1,1,2,1,1,2];
+const MAXM=Q.reduce((s,q,k)=>s+W[k]*Math.max(...q[1].map(o=>o[1])),0);
+const MAXY=Q.reduce((s,q,k)=>s+W[k]*Math.max(...q[1].map(o=>o[2])),0);
+const $=id=>document.getElementById(id);
+let i=0,ans=[],order=[];
+const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const show=id=>{for(const s of["start","quiz","result"])$(s).hidden=s!==id;window.scrollTo(0,0)};
+
+const isH=ch=>/[\u3041-\u309f]/.test(ch);
+function seg(t){
+ const out=[],cs=[...t];let cur="";
+ for(let k=0;k<cs.length;k++){
+  const ch=cs[k],nx=cs[k+1];cur+=ch;if(nx===undefined)break;
+  let b=false;
+  if("、。！？".includes(ch)&&!"」』）、。！？".includes(nx))b=true;
+  else if(isH(ch)&&!isH(nx)&&!"、。！？」』）ー…".includes(nx))b=true;
+  if(b){out.push(cur);cur=""}
+ }
+ if(cur)out.push(cur);return out;
+}
+function setSeg(el,t){el.textContent="";seg(t).forEach(x=>{el.appendChild(document.createTextNode(x));el.appendChild(document.createElement("wbr"))})}
+function render(){
+ const q=Q[i];
+ $("num").textContent=(i+1)+" / "+Q.length;
+ $("pbar").style.width=(i/Q.length*100)+"%";
+ $("qt").innerHTML="";const qn=document.createElement("span");qn.className="qn";qn.textContent="Q"+(i+1);const qs=document.createElement("span");setSeg(qs,q[0]);$("qt").append(qn,qs);
+ const box=$("opts");box.innerHTML="";
+ order[i].forEach(k=>{const b=document.createElement("button");b.className="opt";setSeg(b,q[1][k][0]);
+  b.addEventListener("click",()=>{ans[i]=k;i++;i<Q.length?render():result()});box.appendChild(b)});
+ $("back").disabled=i===0;
+}
+function start(){i=0;ans=[];order=Q.map(q=>shuf(q[1].map((_,k)=>k)));show("quiz");render()}
+
+const TXT={
+ m:{d:"「かまってほしい」「愛してほしい」気持ちが強い、甘えん坊タイプ。好きな人の反応ひとつで心が大きく揺れて、とにかく自分をちゃんと見てほしくなる。さみしさに素直なぶん、愛されたときの喜び方は誰よりもかわいい。",t:"こまめに「好き」「ちゃんと見てるよ」と伝えるのが一番。放っておくと、さみしさを他の人でうめようとしちゃうかも。"},
+ y:{d:"「愛してあげたい」「護ってあげたい」気持ちが強い、一途な尽くしタイプ。世界の中心は大好きなあの人で、一度好きになったら相手を変えない。そのぶん、嫉妬や独占欲が暴走しやすいのが玉にキズ。",t:"ちゃんと特別扱いしてると伝えると安心するよ。愛が暴走しそうなときは、自分の時間も大事にしてね。"},
+ mix:{d:"愛してほしいし、愛してあげたい。かまってほしい日もあれば、相手を護りたくて一直線になる日もある、メンヘラとヤンデレが半分ずつ。依存心が強いのは両方の共通点だから、愛の量はとにかく多い。",t:"「かまってほしい」のか「護りたい」のか、今どっちの気分かを聞いてあげると落ち着くよ。"},
+};
+const COL={m:"#ff8fc8",y:"#e8344f",mix:"#b9a3d8",ok:"#b9a3d8"};
+let R=null;
+
+function result(){
+ let m=0,y=0;ans.forEach((k,qi)=>{m+=W[qi]*Q[qi][1][k][1];y+=W[qi]*Q[qi][1][k][2]});
+ const nm=m/MAXM,ny=y/MAXY;
+ const sm=nm+ny===0?50:Math.round(nm/(nm+ny)*100),sy=100-sm;
+ const heavy=Math.round(Math.max(nm,ny)*100);
+ const N={m:"メンヘラ",y:"ヤンデレ"};
+ let parts,key;
+ if(Math.abs(sm-50)<=4){key="mix";parts=["メンヘラと","ヤンデレ","半々"]}
+ else{
+  key=sm>50?"m":"y";const sub=key==="m"?"y":"m";
+  const big=Math.max(sm,sy);
+  parts=big>=80?["正真正銘の",N[key]]:big>=65?["かなり",N[key]]:["どちらかといえば",N[key]];
+ }
+ const li=heavy<20?0:heavy<45?1:heavy<70?2:3;
+ const lv=["かるめ","ふつう","重め","激重"][li];
+ const TY=key==="mix"?"メンヘラとヤンデレの両方":N[key];
+ const LVD=["タイプとしては"+TY+"だけど、今はまだその気持ちを上手にコントロールできてるみたい。",
+  "かわいげのある範囲で、ほどよく"+TY+"らしさが出てるよ。",
+  TY+"らしさがしっかり出ていて、相手がちょっと疲れちゃう日もあるかも。",
+  TY+"の気持ちが強すぎて暴走注意。ブレーキも大事にね。"][li];
+ const t=$("rtitle");t.innerHTML="";
+ parts.forEach(p=>{const sp=document.createElement("span");sp.textContent=p;t.appendChild(sp)});
+ t.style.color=key==="m"?"var(--pk)":key==="y"?"var(--rd)":"var(--lv)";
+ $("lvl").textContent=lv;
+ $("hearts").innerHTML=[0,1,2,3].map(k=>'<svg viewBox="0 0 34 31" aria-hidden="true"><path d="M17 30C7 22 1 16 1 9.5 1 4.8 4.6 1 9.2 1c3.4 0 6 1.9 7.8 4.6C18.8 2.9 21.4 1 24.8 1 29.4 1 33 4.8 33 9.5 33 16 27 22 17 30z" fill="'+(k<=li?"var(--rd)":"none")+'" stroke="'+(k<=li?"var(--rd)":"var(--line)")+'" stroke-width="2"/></svg>').join("");
+ $("hearts").setAttribute("aria-label","恋の重さ "+(li+1)+" / 4");
+ $("vm").textContent=sm+"%";$("vy").textContent=sy+"%";
+ const SUBL={m:"ただ、ときどき「私のことも見てほしい」と甘えたくなる、メンヘラっぽい一面もちょっとあり。",y:"ただ、好きな人のことになると「護ってあげたい」と一直線になる、ヤンデレっぽい一面もちょっとあり。"};
+ let desc=TXT[key].d;
+ if((key==="m"||key==="y")&&Math.max(sm,sy)<80)desc+=SUBL[key==="m"?"y":"m"];
+ setSeg($("lvd"),LVD);
+ setSeg($("rdesc"),desc);setSeg($("rtip"),TXT[key].t);
+ $("copied").textContent="";$("shot").hidden=true;
+ R={parts,key,sm,sy,lv,li,desc};
+ show("result");
+ $("fm").style.width="50%";$("fy").style.width="50%";
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{$("fm").style.width=sm+"%";$("fy").style.width=sy+"%"}));
+}
+
+function wrapSeg(c,text,maxW){
+ const lines=[];let cur="";
+ for(const x of seg(text)){
+  if(c.measureText(cur+x).width<=maxW){cur+=x;continue}
+  if(cur){lines.push(cur);cur=""}
+  if(c.measureText(x).width<=maxW)cur=x;
+  else{const w=wrapJa(c,x,maxW);cur=w.pop();lines.push(...w)}
+ }
+ if(cur)lines.push(cur);return lines;
+}
+function heartPath(c,x,y,sz){const k=sz/34;c.beginPath();c.moveTo(x+17*k,y+30*k);c.bezierCurveTo(x+7*k,y+22*k,x+1*k,y+16*k,x+1*k,y+9.5*k);c.bezierCurveTo(x+1*k,y+4.8*k,x+4.6*k,y+1*k,x+9.2*k,y+1*k);c.bezierCurveTo(x+12.6*k,y+1*k,x+15.2*k,y+2.9*k,x+17*k,y+5.6*k);c.bezierCurveTo(x+18.8*k,y+2.9*k,x+21.4*k,y+1*k,x+24.8*k,y+1*k);c.bezierCurveTo(x+29.4*k,y+1*k,x+33*k,y+4.8*k,x+33*k,y+9.5*k);c.bezierCurveTo(x+33*k,y+16*k,x+27*k,y+22*k,x+17*k,y+30*k);c.closePath()}
+function wrapJa(c,text,maxW){
+ const lines=[];let cur="";
+ const noStart="、。」』）！？ー…っゃゅょァィゥェォッャュョ";
+ for(const ch of text){
+  if(c.measureText(cur+ch).width>maxW&&cur){
+   if(noStart.includes(ch)){cur+=ch;continue}
+   lines.push(cur);cur=ch;
+  }else cur+=ch;
+ }
+ if(cur)lines.push(cur);return lines;
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+
+async function makeImage(){
+ if(!R)return;
+ $("copied").textContent="画像を作ってるよ…";
+ try{await Promise.all([document.fonts.load('80px "Mochiy Pop One"'),document.fonts.load('800 40px "M PLUS Rounded 1c"'),document.fonts.load('400 34px "M PLUS Rounded 1c"')])}catch(e){}
+ const Wd=1080,H=1350,cv=document.createElement("canvas");cv.width=Wd;cv.height=H;
+ const F=cv.getContext("2d");
+ const g=F.createLinearGradient(0,0,Wd,H);g.addColorStop(0,"#2a1424");g.addColorStop(1,"#1a1018");
+ F.fillStyle=g;F.fillRect(0,0,Wd,H);
+ const r1=F.createRadialGradient(100,0,0,100,0,700);r1.addColorStop(0,"rgba(255,143,200,.28)");r1.addColorStop(1,"rgba(255,143,200,0)");F.fillStyle=r1;F.fillRect(0,0,Wd,H);
+ const r2=F.createRadialGradient(1000,1350,0,1000,1350,700);r2.addColorStop(0,"rgba(232,52,79,.25)");r2.addColorStop(1,"rgba(232,52,79,0)");F.fillStyle=r2;F.fillRect(0,0,Wd,H);
+ F.textAlign="center";F.fillStyle="#c9b3c3";F.font='800 34px "M PLUS Rounded 1c",sans-serif';
+ F.fillText("メンヘラ・ヤンデレ診断",Wd/2,96);
+ F.font='800 28px "M PLUS Rounded 1c",sans-serif';F.fillText("♡ あなたはどっち？ ♡",Wd/2,H-56);
+ const ly=document.createElement("canvas");ly.width=Wd;ly.height=H;const c=ly.getContext("2d");
+ c.textAlign="center";c.textBaseline="alphabetic";
+ let y=40;
+ c.fillStyle="#fbeef4";c.font='800 40px "M PLUS Rounded 1c",sans-serif';c.fillText("わたしは…",Wd/2,y);
+ let fs=84;c.font=fs+'px "Mochiy Pop One",sans-serif';
+ const maxW=940,lines=[];let cur="";
+ for(const p of R.parts){if(cur&&c.measureText(cur+p).width>maxW){lines.push(cur);cur=p}else cur+=p}
+ lines.push(cur);
+ while(Math.max(...lines.map(l=>c.measureText(l).width))>maxW&&fs>50){fs-=4;c.font=fs+'px "Mochiy Pop One",sans-serif'}
+ c.fillStyle=COL[R.key];
+ y+=fs*1.15;lines.forEach((l,k)=>{c.fillText(l,Wd/2,y);if(k<lines.length-1)y+=fs*1.25});
+ y+=60;const mx=110,mw=860;
+ c.font='800 34px "M PLUS Rounded 1c",sans-serif';
+ c.textAlign="left";c.fillStyle="#ff8fc8";c.fillText("メンヘラ",mx,y+30);
+ c.textAlign="right";c.fillStyle="#e8344f";c.fillText("ヤンデレ",mx+mw,y+30);
+ c.font='84px "Mochiy Pop One",sans-serif';
+ c.textAlign="left";c.fillStyle="#ff8fc8";c.fillText(R.sm+"%",mx,y+120);
+ c.textAlign="right";c.fillStyle="#e8344f";c.fillText(R.sy+"%",mx+mw,y+120);
+ y+=150;
+ c.save();rr(c,mx,y,mw,40,20);c.clip();
+ c.fillStyle="#ff8fc8";c.fillRect(mx,y,mw*R.sm/100,40);
+ c.fillStyle="#e8344f";c.fillRect(mx+mw*R.sm/100,y,mw,40);
+ c.fillStyle="#1a1018";c.fillRect(mx+mw*R.sm/100-3,y,6,40);
+ c.restore();
+ y+=80;
+ c.fillStyle="rgba(255,255,255,.04)";c.strokeStyle="#3f2a3a";c.lineWidth=3;rr(c,mx,y,mw,120,26);c.fill();c.stroke();
+ c.textAlign="left";c.fillStyle="#c9b3c3";c.font='800 32px "M PLUS Rounded 1c",sans-serif';c.fillText("恋の重さ",mx+36,y+72);
+ for(let k=0;k<4;k++){heartPath(c,mx+230+k*62,y+36,50);if(k<=R.li){c.fillStyle="#e8344f";c.fill()}else{c.strokeStyle="#5a3d52";c.lineWidth=3;c.stroke()}}
+ c.textAlign="right";c.fillStyle="#fbeef4";c.font='56px "Mochiy Pop One",sans-serif';c.fillText(R.lv,mx+mw-36,y+80);
+ y+=150;
+ c.font='400 31px "M PLUS Rounded 1c",sans-serif';
+ const dl=wrapSeg(c,R.desc,800);
+ const bh=dl.length*48+52;
+ c.fillStyle="rgba(185,163,216,.14)";rr(c,mx,y,mw,bh,28);c.fill();
+ c.fillStyle="#fbeef4";c.textAlign="left";
+ dl.forEach((l,k)=>c.fillText(l,mx+24,y+60+k*48));
+ y+=bh;
+ const used=y+10,top=140,avail=H-140-120;
+ const sc=Math.min(1,avail/used),dw=Wd*sc,dh=used*sc;
+ F.drawImage(ly,0,0,Wd,used,(Wd-dw)/2,top+(avail-dh)/2,dw,dh);
+ $("shotimg").src=cv.toDataURL("image/png");
+ $("shot").hidden=false;
+ const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+ let dlr=null;try{dlr=window.claude&&await window.claude.use("downloads")}catch(e){}
+ if(dlr&&blob){
+  try{await dlr.save({filename:"メンヘラヤンデレ診断.png",data:blob});$("copied").textContent="保存したよ！"}
+  catch(e){$("copied").textContent=e&&e.code==="declined"?"保存をキャンセルしたよ。下の画像を長押ししても保存できるよ":"うまく保存できなかったので、下の画像を長押しして保存してね"}
+ }else if(blob){
+  const file=new File([blob],"menhera-yandere.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file]});$("copied").textContent="共有メニューから「画像を保存」で保存できるよ"}
+   catch(e){$("copied").textContent="下の画像を長押ししても保存できるよ"}
+  }else{
+   const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="menhera-yandere.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+   $("copied").textContent="画像を保存したよ！できてなかったら下の画像を長押ししてね";
+  }
+ }else{$("copied").textContent="下の画像を長押しして保存してね"}
+ $("shot").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("copy").addEventListener("click",makeImage);
+document.querySelectorAll(".lead").forEach(el=>setSeg(el,el.textContent));
+$("go").addEventListener("click",start);
+$("again").addEventListener("click",start);
+$("back").addEventListener("click",()=>{if(i>0){i--;render()}});
+}
+</script>
+</body>
+</html>
